@@ -11,8 +11,49 @@ import openpyxl
 XLSX = os.environ.get("SONDAGE_XLSX", r"C:\Users\titou\OneDrive\sondage.xlsx")
 SECRET = os.environ.get("SONDAGE_SECRET", "change-moi").encode()
 STATE = os.environ.get("SONDAGE_STATE", os.path.dirname(os.path.abspath(__file__)))
-ANSWERED = os.path.join(STATE, "answered.txt")
-REVOKED = os.path.join(STATE, "revoked.txt")
+ETAT = os.path.join(STATE, "etat.xlsx")
+
+def _etat():
+    if not os.path.exists(ETAT):
+        wb = openpyxl.Workbook()
+        wb.active.title = "Repondu"
+        wb.create_sheet("Revoques")
+        wb.create_sheet("Brouillons")
+        wb.save(ETAT)
+    return openpyxl.load_workbook(ETAT)
+
+def _emails(sheet):
+    wb = _etat(); ws = wb[sheet]
+    out = [str(r[0].value).strip().lower() for r in ws.iter_rows() if r[0].value]
+    wb.close()
+    return set(out)
+
+def _set(name):
+    return _emails({"ANSWERED": "Repondu", "REVOKED": "Revoques"}[name])
+
+def add_repondu(em):
+    wb = _etat(); wb["Repondu"].append([em]); wb.save(ETAT); wb.close()
+
+def add_revoked(em):
+    wb = _etat(); wb["Revoques"].append([em]); wb.save(ETAT); wb.close()
+
+def read_draft(em):
+    wb = _etat()
+    for r in wb["Brouillons"].iter_rows():
+        if r[0].value and str(r[0].value).strip().lower() == em:
+            wb.close()
+            return [int(x) for x in str(r[1].value or "").split() if x.isdigit()]
+    wb.close()
+    return []
+
+def write_draft(em, ids):
+    wb = _etat(); ws = wb["Brouillons"]
+    for r in ws.iter_rows(min_row=2):
+        if r[0].value and str(r[0].value).strip().lower() == em:
+            r[1].value = " ".join(str(i) for i in ids)
+            wb.save(ETAT); wb.close(); return
+    ws.append([em, " ".join(str(i) for i in ids)])
+    wb.save(ETAT); wb.close()
 
 app = FastAPI()
 
@@ -49,8 +90,8 @@ def email_of(tok):
             return em
     return None
 
-def _set(path):
-    return set(x.strip().lower() for x in open(path, encoding="utf-8") if x.strip()) if os.path.exists(path) else set()
+def _set(name):
+    return _emails({"ANSWERED": "Repondu", "REVOKED": "Revoques"}[name])
 
 def page_deja():
     return HTMLResponse("""<!doctype html>
@@ -88,11 +129,13 @@ def view(tok: str):
     em = email_of(tok)
     if not em:
         raise HTTPException(404, "lien inconnu")
-    if em in _set(ANSWERED) or em in _set(REVOKED):
+    if em in _set("ANSWERED") or em in _set("REVOKED"):
         return page_deja()
     items = load()["by_email"][em]
+    draft = set(read_draft(em))
     boxes = "".join(
-        f'<label class="card"><input type="checkbox" name="c" value="{it["id"]}">'
+        f'<label class="card"><input type="checkbox" name="c" value="{it["id"]}"'
+        f'{" checked" if it["id"] in draft else ""}>'
         f'<span class="tag">#{it["id"]}</span>'
         f'<span class="lib">{it["lib"]}</span>'
         f'<span class="attr">attribution : {it["attr"]}</span></label>'
@@ -154,6 +197,7 @@ button:focus-visible {{ outline:2px solid var(--encre); outline-offset:2px; }}
 </div>
 <script>
 const f=document.getElementById('f'),n=document.getElementById('n'),p=document.getElementById('p');
+const TOK='{tok}';
 function refresh(){{const k=f.querySelectorAll('input:checked').length;
 n.textContent=k+'\\u00a0/\\u00a010 sélectionnées';p.style.width=(k*10)+'%';}}
 f.addEventListener('change',e=>{{
@@ -161,6 +205,9 @@ f.addEventListener('change',e=>{{
     e.target.checked=false; /* blocage client : pas plus de 10 */
     n.textContent='10\\u00a0/\\u00a010 — maximum atteint';
   }} else refresh();
+  /* brouillon : les choix tiennent quand il revient */
+  const ids=[...f.querySelectorAll('input:checked')].map(i=>i.value);
+  fetch('/v/'+TOK+'/draft',{{method:'POST',body:new URLSearchParams(ids.map(i=>['c',i]))}});
 }});
 </script>
 </body></html>""")
@@ -170,7 +217,7 @@ async def submit(tok: str, request: Request):
     em = email_of(tok)
     if not em:
         raise HTTPException(404, "lien inconnu")
-    if em in _set(ANSWERED) or em in _set(REVOKED):
+    if em in _set("ANSWERED") or em in _set("REVOKED"):
         return page_deja()
     form = await request.form()
     chosen = [int(x) for x in form.getlist("c")]
@@ -197,8 +244,7 @@ async def submit(tok: str, request: Request):
     if os.path.exists(XLSX):
         os.replace(XLSX, XLSX + ".bak")
     os.replace(tmp, XLSX)
-    with open(ANSWERED, "a", encoding="utf-8") as f:
-        f.write(em + "\n")
+    add_repondu(em)
     return HTMLResponse("""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -229,7 +275,18 @@ p { color:#6b6257; margin:0; }
 <p>Tes 10 choix ont bien été pris en compte.<br>Tu peux fermer cette page en toute sécurité.</p>
 </div></body></html>""")
 
+@app.post("/v/{tok}/draft")
+async def draft(tok: str, request: Request):
+    em = email_of(tok)
+    if not em:
+        raise HTTPException(404, "lien inconnu")
+    if em in _set("ANSWERED") or em in _set("REVOKED"):
+        raise HTTPException(403, "lien déjà utilisé ou désactivé")
+    form = await request.form()
+    write_draft(em, [int(x) for x in form.getlist("c") if x.isdigit()])
+    return PlainTextResponse("ok")
+
 @app.get("/admin/restants", response_class=PlainTextResponse)
 def restants():
-    done = _set(ANSWERED)
+    done = _set("ANSWERED")
     return "\n".join(em for em in load()["emails"] if em not in done)
