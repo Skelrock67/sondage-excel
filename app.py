@@ -58,7 +58,7 @@ def view(tok: str):
     if not em:
         raise HTTPException(404, "lien inconnu")
     if em in _set(ANSWERED) or em in _set(REVOKED):
-        return HTMLResponse("<p>Ce lien a déjà été utilisé ou désactivé.</p>")
+        raise HTTPException(403, "lien déjà utilisé ou désactivé")
     items = load()["by_email"][em]
     boxes = "".join(
         f'<label><input type="checkbox" name="c" value="{it["id"]}"> '
