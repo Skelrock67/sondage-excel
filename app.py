@@ -59,20 +59,20 @@ def page_deja():
 <meta name="color-scheme" content="light">
 <title>Lien déjà utilisé</title>
 <style>
-:root {{ --encre:#1c1917; --parchemin:#faf7f0; --carte:#fffdf8; --or:#a67c00; --ligne:#e7e0d2; }}
-body {{ margin:0; background:var(--parchemin); color:var(--encre);
+:root { --encre:#1c1917; --parchemin:#faf7f0; --carte:#fffdf8; --or:#a67c00; --ligne:#e7e0d2; }
+body { margin:0; background:var(--parchemin); color:var(--encre);
   font:16px/1.55 system-ui, "Segoe UI", sans-serif;
-  display:grid; place-items:center; min-height:100vh; }}
-.carte {{ background:var(--carte); border:1px solid var(--ligne); border-radius:16px;
+  display:grid; place-items:center; min-height:100vh; }
+.carte { background:var(--carte); border:1px solid var(--ligne); border-radius:16px;
   padding:44px 40px; max-width:440px; text-align:center;
   box-shadow:0 1px 2px rgb(28 25 23 / .06), 0 8px 24px rgb(28 25 23 / .08);
-  animation:apparait .35s ease both; }}
-@keyframes apparait {{ from {{ opacity:0; transform:translateY(6px); }} to {{ opacity:1; transform:none; }} }}
-svg {{ margin-bottom:14px; }}
-h1 {{ font-family:Georgia, "Times New Roman", serif; font-weight:600;
-  font-size:30px; margin:0 0 8px; text-wrap:balance; }}
-p {{ color:#6b6257; margin:0; }}
-@media (prefers-reduced-motion: reduce) {{ .carte {{ animation:none; }} }}
+  animation:apparait .35s ease both; }
+@keyframes apparait { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+svg { margin-bottom:14px; }
+h1 { font-family:Georgia, "Times New Roman", serif; font-weight:600;
+  font-size:30px; margin:0 0 8px; text-wrap:balance; }
+p { color:#6b6257; margin:0; }
+@media (prefers-reduced-motion: reduce) { .carte { animation:none; } }
 </style></head>
 <body><div class="carte" role="status">
 <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
@@ -205,20 +205,20 @@ async def submit(tok: str, request: Request):
 <meta name="color-scheme" content="light">
 <title>Vote enregistré</title>
 <style>
-:root {{ --encre:#1c1917; --parchemin:#faf7f0; --carte:#fffdf8; --or:#a67c00; --ligne:#e7e0d2; }}
-body {{ margin:0; background:var(--parchemin); color:var(--encre);
+:root { --encre:#1c1917; --parchemin:#faf7f0; --carte:#fffdf8; --or:#a67c00; --ligne:#e7e0d2; }
+body { margin:0; background:var(--parchemin); color:var(--encre);
   font:16px/1.55 system-ui, "Segoe UI", sans-serif;
-  display:grid; place-items:center; min-height:100vh; }}
-.carte {{ background:var(--carte); border:1px solid var(--ligne); border-radius:16px;
+  display:grid; place-items:center; min-height:100vh; }
+.carte { background:var(--carte); border:1px solid var(--ligne); border-radius:16px;
   padding:44px 40px; max-width:440px; text-align:center;
   box-shadow:0 1px 2px rgb(28 25 23 / .06), 0 8px 24px rgb(28 25 23 / .08);
-  animation:apparait .35s ease both; }}
-@keyframes apparait {{ from {{ opacity:0; transform:translateY(6px); }} to {{ opacity:1; transform:none; }} }}
-svg {{ margin-bottom:14px; }}
-h1 {{ font-family:Georgia, "Times New Roman", serif; font-weight:600;
-  font-size:30px; margin:0 0 8px; text-wrap:balance; }}
-p {{ color:#6b6257; margin:0; }}
-@media (prefers-reduced-motion: reduce) {{ .carte {{ animation:none; }} }}
+  animation:apparait .35s ease both; }
+@keyframes apparait { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+svg { margin-bottom:14px; }
+h1 { font-family:Georgia, "Times New Roman", serif; font-weight:600;
+  font-size:30px; margin:0 0 8px; text-wrap:balance; }
+p { color:#6b6257; margin:0; }
+@media (prefers-reduced-motion: reduce) { .carte { animation:none; } }
 </style></head>
 <body><div class="carte" role="status">
 <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
