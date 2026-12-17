@@ -1,2 +1,3 @@
 alice@fictif.test
 bob@fictif.test
+carole@fictif.test
