@@ -123,8 +123,14 @@ button:focus-visible {{ outline:2px solid var(--encre); outline-offset:2px; }}
 </div>
 <script>
 const f=document.getElementById('f'),n=document.getElementById('n'),p=document.getElementById('p');
-f.addEventListener('change',()=>{{const k=f.querySelectorAll('input:checked').length;
-n.textContent=k+'\\u00a0/\\u00a010 sélectionnées';p.style.width=(k*10)+'%';}});
+function refresh(){{const k=f.querySelectorAll('input:checked').length;
+n.textContent=k+'\\u00a0/\\u00a010 sélectionnées';p.style.width=(k*10)+'%';}}
+f.addEventListener('change',e=>{{
+  if(e.target.matches('input')&&e.target.checked&&f.querySelectorAll('input:checked').length>10){{
+    e.target.checked=false; /* blocage client : pas plus de 10 */
+    n.textContent='10\\u00a0/\\u00a010 — maximum atteint';
+  }} else refresh();
+}});
 </script>
 </body></html>""")
 
