@@ -61,12 +61,72 @@ def view(tok: str):
         raise HTTPException(403, "lien déjà utilisé ou désactivé")
     items = load()["by_email"][em]
     boxes = "".join(
-        f'<label><input type="checkbox" name="c" value="{it["id"]}"> '
-        f'#{it["id"]} | {it["lib"]} — attribution : {it["attr"]}</label><br>'
+        f'<label class="card"><input type="checkbox" name="c" value="{it["id"]}">'
+        f'<span class="tag">#{it["id"]}</span>'
+        f'<span class="lib">{it["lib"]}</span>'
+        f'<span class="attr">attribution : {it["attr"]}</span></label>'
         for it in items)
-    return HTMLResponse(
-        f"<h2>Sondage — sélectionne exactement 10 propositions</h2>"
-        f"<form method='post'>{boxes}<button type='submit'>Valider</button></form>")
+    return HTMLResponse(f"""<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Sondage — sélection de 10 propositions</title>
+<style>
+:root {{ --encre:#1c1917; --parchemin:#faf7f0; --carte:#fffdf8; --or:#a67c00;
+  --ligne:#e7e0d2; --ombre:0 1px 2px rgb(28 25 23 / .06), 0 4px 14px rgb(28 25 23 / .07); }}
+* {{ box-sizing:border-box; }}
+html {{ overscroll-behavior:none; }}
+body {{ margin:0; background:var(--parchemin); color:var(--encre);
+  font:16px/1.55 system-ui, "Segoe UI", sans-serif; -webkit-tap-highlight-color:transparent; }}
+main {{ max-width:760px; margin:0 auto; padding:32px 20px 120px; }}
+h1 {{ font-family:Georgia, "Times New Roman", serif; font-weight:600;
+  font-size:clamp(26px, 4vw, 38px); text-wrap:balance; margin:0 0 6px; }}
+.sous {{ color:#6b6257; margin:0 0 26px; }}
+form {{ display:grid; gap:10px; }}
+.card {{ display:grid; grid-template-columns:auto 1fr; gap:2px 12px; align-items:center;
+  background:var(--carte); border:1px solid var(--ligne); border-radius:12px;
+  padding:12px 16px; box-shadow:var(--ombre); cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease; }}
+.card:hover {{ transform:translateY(-1px); border-color:var(--or); }}
+.card:has(input:checked) {{ border-color:var(--or); background:#fdf8ec; }}
+.card:has(input:focus-visible) {{ outline:2px solid var(--or); outline-offset:2px; }}
+input[type=checkbox] {{ width:18px; height:18px; accent-color:var(--or); grid-row:1 / span 2; }}
+.tag {{ font-size:12px; color:var(--or); font-variant-numeric:tabular-nums; grid-column:2; }}
+.lib {{ grid-column:2; font-weight:600; }}
+.attr {{ grid-column:2; font-size:13px; color:#6b6257; }}
+.barre {{ position:fixed; inset:auto 0 0 0; background:var(--carte);
+  border-top:1px solid var(--ligne); padding:12px 20px; display:flex;
+  gap:14px; align-items:center; justify-content:center; }}
+.compteur {{ font-variant-numeric:tabular-nums; font-weight:600; }}
+.piste {{ flex:1; max-width:320px; height:6px; background:var(--ligne); border-radius:3px; overflow:hidden; }}
+.piste > div {{ height:100%; width:0%; background:var(--or); transition:width .2s ease; }}
+button {{ font:inherit; font-weight:600; color:#fff; background:var(--or);
+  border:0; border-radius:10px; padding:10px 22px; cursor:pointer;
+  transition:transform .15s ease, opacity .15s ease; }}
+button:hover {{ transform:translateY(-1px); }}
+button:focus-visible {{ outline:2px solid var(--encre); outline-offset:2px; }}
+@media (prefers-reduced-motion: reduce) {{
+  .card, button, .piste > div {{ transition:none; }}
+  .card:hover {{ transform:none; }}
+}}
+</style></head>
+<body><main>
+<h1>Sondage interne</h1>
+<p class="sous">Sélectionne exactement 10 propositions parmi les 20 ci-dessous, puis valide.</p>
+<form method="post" id="f">{boxes}
+</form>
+</main>
+<div class="barre">
+<span class="compteur" id="n" aria-live="polite">0&nbsp;/&nbsp;10 sélectionnées</span>
+<span class="piste"><div id="p"></div></span>
+<button type="submit" form="f">Valider mes 10 choix</button>
+</div>
+<script>
+const f=document.getElementById('f'),n=document.getElementById('n'),p=document.getElementById('p');
+f.addEventListener('change',()=>{{const k=f.querySelectorAll('input:checked').length;
+n.textContent=k+'\\u00a0/\\u00a010 sélectionnées';p.style.width=(k*10)+'%';}});
+</script>
+</body></html>""")
 
 @app.post("/v/{tok}")
 async def submit(tok: str, request: Request):
