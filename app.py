@@ -168,7 +168,35 @@ async def submit(tok: str, request: Request):
     os.replace(tmp, XLSX)
     with open(ANSWERED, "a", encoding="utf-8") as f:
         f.write(em + "\n")
-    return PlainTextResponse("Merci — vote enregistré.")
+    return HTMLResponse("""<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Vote enregistré</title>
+<style>
+:root {{ --encre:#1c1917; --parchemin:#faf7f0; --carte:#fffdf8; --or:#a67c00; --ligne:#e7e0d2; }}
+body {{ margin:0; background:var(--parchemin); color:var(--encre);
+  font:16px/1.55 system-ui, "Segoe UI", sans-serif;
+  display:grid; place-items:center; min-height:100vh; }}
+.carte {{ background:var(--carte); border:1px solid var(--ligne); border-radius:16px;
+  padding:44px 40px; max-width:440px; text-align:center;
+  box-shadow:0 1px 2px rgb(28 25 23 / .06), 0 8px 24px rgb(28 25 23 / .08);
+  animation:apparait .35s ease both; }}
+@keyframes apparait {{ from {{ opacity:0; transform:translateY(6px); }} to {{ opacity:1; transform:none; }} }}
+svg {{ margin-bottom:14px; }}
+h1 {{ font-family:Georgia, "Times New Roman", serif; font-weight:600;
+  font-size:30px; margin:0 0 8px; text-wrap:balance; }}
+p {{ color:#6b6257; margin:0; }}
+@media (prefers-reduced-motion: reduce) {{ .carte {{ animation:none; }} }}
+</style></head>
+<body><div class="carte" role="status">
+<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+<circle cx="28" cy="28" r="26" fill="none" stroke="#a67c00" stroke-width="2.5"/>
+<path d="M17 29l8 8 14-16" fill="none" stroke="#a67c00" stroke-width="3.5"
+ stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1>Vote enregistré</h1>
+<p>Tes 10 choix ont bien été pris en compte.<br>Tu peux fermer cette page en toute sécurité.</p>
+</div></body></html>""")
 
 @app.get("/admin/restants", response_class=PlainTextResponse)
 def restants():
