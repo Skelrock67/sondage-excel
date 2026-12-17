@@ -28,6 +28,9 @@ Liens : `http://<hote>:3000/v/<token>` où token = HMAC du mail (voir `tok()`).
 ## Test total
 `test_total.py` rejoue tout le scénario avec vérification chiffrée de chaque étape (setup, mails mailpit, brouillon, votes, usage unique, restants, révocation, état xlsx).
 
+## Sandbox de zéro
+`docs/SETUP-SANDBOX.md` : protocole docker + mailpit + deps + xlsx d'exemple + app + test, et script one-shot `scripts/setup_sandbox.ps1`. Mailpit n'est pas un paquet pip (voir `docs/EXPLOITATION.md`, section « Mailpit »).
+
 ## Sécurité
 - xlsx jamais exposé publiquement ; app en LAN uniquement (pare-feu port 3000).
 - Secret HMAC côté serveur seulement ; liens révocables via `add_revoked`.
